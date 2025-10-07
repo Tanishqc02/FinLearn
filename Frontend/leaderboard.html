@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leaderboard - FinLearn</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <script src="js/api.js?v=4"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .leaderboard-container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .leaderboard-header {
+            text-align: center;
+            margin-bottom: 3rem;
+            padding: 2rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 16px;
+            color: white;
+        }
+
+        .leaderboard-header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .leaderboard-header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .leaderboard-tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            border-bottom: 2px solid #e0e0e0;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            padding: 1rem 2rem;
+            background: none;
+            border: none;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #666;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .tab-btn.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+
+        .tab-btn:hover {
+            color: #667eea;
+        }
+
+        .leaderboard-grid {
+            display: grid;
+            gap: 2rem;
+            grid-template-columns: 2fr 1fr;
+        }
+
+        @media (max-width: 968px) {
+            .leaderboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .leaderboard-main {
+            background: white;
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .leaderboard-sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .user-rank-card {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            border-radius: 16px;
+            padding: 2rem;
+            color: white;
+            text-align: center;
+        }
+
+        .user-rank-card h3 {
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+            opacity: 0.9;
+        }
+
+        .user-rank-number {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .user-rank-label {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+
+        .stats-card {
+            background: white;
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .stats-card h4 {
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+            color: #2c3e50;
+        }
+
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .stat-item:last-child {
+            border-bottom: none;
+        }
+
+        .stat-label {
+            color: #666;
+        }
+
+        .stat-value {
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .leaderboard-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .leaderboard-item {
+            display: flex;
+            align-items: center;
+            padding: 1.5rem;
+            background: #f8f9fa;
+            border-radius: 12px;
+            transition: all 0.3s;
+        }
+
+        .leaderboard-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .leaderboard-item.top-3 {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+        }
+
+        .leaderboard-item.current-user {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            border: 2px solid #667eea;
+        }
+
+        .rank-badge {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.2rem;
+            margin-right: 1.5rem;
+            flex-shrink: 0;
+        }
+
+        .rank-badge.gold {
+            background: linear-gradient(135deg, #f7b733 0%, #fc4a1a 100%);
+            color: white;
+        }
+
+        .rank-badge.silver {
+            background: linear-gradient(135deg, #c0c0c0 0%, #808080 100%);
+            color: white;
+        }
+
+        .rank-badge.bronze {
+            background: linear-gradient(135deg, #cd7f32 0%, #8b4513 100%);
+            color: white;
+        }
+
+        .rank-badge.default {
+            background: #e0e0e0;
+            color: #666;
+        }
+
+        .user-info {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 1.2rem;
+        }
+
+        .user-details {
+            flex: 1;
+        }
+
+        .user-name {
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 0.25rem;
+        }
+
+        .user-stats {
+            font-size: 0.85rem;
+            color: #666;
+        }
+
+        .user-score {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #667eea;
+            margin-left: 1rem;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #666;
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            color: #ddd;
+            margin-bottom: 1rem;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-content">
+                <a href="index.html" class="logo">
+                    <i class="fas fa-graduation-cap"></i>
+                    <span>FinLearn</span>
+                </a>
+                <ul class="nav-links">
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="topics.html">Topics</a></li>
+                    <li><a href="pricing.html">Pricing</a></li>
+                    <li><a href="contact.html">Contact</a></li>
+                    <li><a href="leaderboard.html" class="active">Leaderboard</a></li>
+                </ul>
+                <div class="nav-actions">
+                    <span class="user-name" id="navUserName">Welcome, User</span>
+                    <a href="#" onclick="logout()" class="btn-primary">Logout</a>
+                </div>
+                <button class="mobile-menu-btn" id="mobileMenuBtn">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Mobile Menu -->
+    <div class="mobile-menu" id="mobileMenu">
+        <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="topics.html">Topics</a></li>
+            <li><a href="pricing.html">Pricing</a></li>
+            <li><a href="contact.html">Contact</a></li>
+            <li><a href="leaderboard.html">Leaderboard</a></li>
+            <li><a href="#" onclick="logout()">Logout</a></li>
+        </ul>
+    </div>
+
+    <!-- Leaderboard Container -->
+    <div class="leaderboard-container">
+        <!-- Header -->
+        <div class="leaderboard-header">
+            <h1>🏆 Leaderboard</h1>
+            <p>Compete with learners across India and climb to the top!</p>
+        </div>
+
+        <!-- Tabs -->
+        <div class="leaderboard-tabs">
+            <button class="tab-btn active" data-tab="overall">Overall Rankings</button>
+            <button class="tab-btn" data-tab="weekly">This Week</button>
+            <button class="tab-btn" data-tab="monthly">This Month</button>
+            <button class="tab-btn" data-tab="topic">By Topic</button>
+        </div>
+
+        <!-- Leaderboard Grid -->
+        <div class="leaderboard-grid">
+            <!-- Main Leaderboard -->
+            <div class="leaderboard-main">
+                <!-- Overall Tab -->
+                <div id="overall-tab" class="tab-content active">
+                    <div class="leaderboard-list" id="overallLeaderboard">
+                        <!-- Populated by JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Weekly Tab -->
+                <div id="weekly-tab" class="tab-content">
+                    <div class="leaderboard-list" id="weeklyLeaderboard">
+                        <!-- Populated by JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Monthly Tab -->
+                <div id="monthly-tab" class="tab-content">
+                    <div class="leaderboard-list" id="monthlyLeaderboard">
+                        <!-- Populated by JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Topic Tab -->
+                <div id="topic-tab" class="tab-content">
+                    <div class="leaderboard-list" id="topicLeaderboard">
+                        <!-- Populated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="leaderboard-sidebar">
+                <!-- User Rank Card -->
+                <div class="user-rank-card">
+                    <h3>Your Rank</h3>
+                    <div class="user-rank-number" id="userRank">-</div>
+                    <div class="user-rank-label">out of <span id="totalUsers">0</span> users</div>
+                </div>
+
+                <!-- Stats Card -->
+                <div class="stats-card">
+                    <h4>Your Stats</h4>
+                    <div class="stat-item">
+                        <span class="stat-label">Average Score</span>
+                        <span class="stat-value" id="userAvgScore">0%</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Quizzes Taken</span>
+                        <span class="stat-value" id="userQuizCount">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Topics Completed</span>
+                        <span class="stat-value" id="userTopicsCount">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Current Streak</span>
+                        <span class="stat-value" id="userStreak">0 days</span>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="stats-card">
+                    <h4>Quick Actions</h4>
+                    <a href="topics.html" class="btn-primary btn-large" style="width: 100%; text-align: center; display: block; margin-bottom: 0.5rem;">Take a Quiz</a>
+                    <a href="pricing.html" class="btn-secondary btn-large" style="width: 100%; text-align: center; display: block;">View Pricing</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>FinLearn</h3>
+                    <p>Your trusted platform for mastering Indian finance and economy through interactive quizzes.</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Quick Links</h4>
+                    <ul>
+                        <li><a href="index.html">Home</a></li>
+                        <li><a href="topics.html">Topics</a></li>
+                        <li><a href="pricing.html">Pricing</a></li>
+                        <li><a href="contact.html">Contact</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Legal</h4>
+                    <ul>
+                        <li><a href="#">Privacy Policy</a></li>
+                        <li><a href="#">Terms of Service</a></li>
+                        <li><a href="#">Refund Policy</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Connect</h4>
+                    <div class="social-links">
+                        <a href="#"><i class="fab fa-facebook"></i></a>
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                        <a href="#"><i class="fab fa-linkedin"></i></a>
+                        <a href="#"><i class="fab fa-instagram"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2025 FinLearn. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="app.js"></script>
+    <script>
+        // Check authentication
+        const user = JSON.parse(localStorage.getItem('user'));
+        if (!user) {
+            window.location.href = 'login.html';
+        }
+
+        // Update nav user name
+        document.getElementById('navUserName').textContent = `Welcome, ${user.name}`;
+
+        // Tab switching
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                // Remove active from all tabs
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                
+                // Add active to clicked tab
+                btn.classList.add('active');
+                const tabId = btn.dataset.tab + '-tab';
+                document.getElementById(tabId).classList.add('active');
+            });
+        });
+
+        // Load leaderboard data
+        async function loadLeaderboard() {
+            try {
+                // Fetch user progress
+                const progressResponse = await api.getProgress();
+                if (progressResponse.success) {
+                    const stats = progressResponse.data.statistics;
+                    const progress = progressResponse.data.userProgress;
+                    
+                    // Update user stats
+                    document.getElementById('userAvgScore').textContent = (stats.averageScore || 0) + '%';
+                    document.getElementById('userQuizCount').textContent = stats.totalQuizzes || 0;
+                    document.getElementById('userTopicsCount').textContent = stats.topicsCompleted || 0;
+                    document.getElementById('userStreak').textContent = (progress.streak || 0) + ' days';
+                }
+
+                // Load real leaderboard data from API
+                await loadRealLeaderboard();
+            } catch (error) {
+                console.error('Error loading leaderboard:', error);
+                // Fallback to mock data if API fails
+                generateMockLeaderboard();
+            }
+        }
+
+        // Load real leaderboard from backend
+        async function loadRealLeaderboard() {
+            try {
+                // Load overall leaderboard
+                const overallResponse = await api.getOverallLeaderboard(50);
+                if (overallResponse.success) {
+                    const { leaderboard, currentUserRank, totalUsers } = overallResponse.data;
+                    
+                    // Update user rank
+                    document.getElementById('userRank').textContent = currentUserRank ? '#' + currentUserRank : 'N/A';
+                    document.getElementById('totalUsers').textContent = totalUsers;
+                    
+                    // Render overall leaderboard
+                    renderLeaderboard('overallLeaderboard', leaderboard, true);
+                }
+
+                // Load weekly leaderboard
+                const weeklyResponse = await api.getWeeklyLeaderboard(50);
+                if (weeklyResponse.success) {
+                    renderLeaderboard('weeklyLeaderboard', weeklyResponse.data.leaderboard, true);
+                }
+
+                // Load monthly leaderboard
+                const monthlyResponse = await api.getMonthlyLeaderboard(50);
+                if (monthlyResponse.success) {
+                    renderLeaderboard('monthlyLeaderboard', monthlyResponse.data.leaderboard, true);
+                }
+
+                // Load topic leaderboard (budget-taxation as default)
+                const topicResponse = await api.getTopicLeaderboard('budget-taxation', 50);
+                if (topicResponse.success) {
+                    renderLeaderboard('topicLeaderboard', topicResponse.data.leaderboard, true);
+                }
+            } catch (error) {
+                console.error('Error loading real leaderboard:', error);
+                throw error;
+            }
+        }
+
+        function generateMockLeaderboard() {
+            const currentUser = JSON.parse(localStorage.getItem('user'));
+            const mockUsers = [
+                { name: 'Rahul Sharma', score: 95, quizzes: 45, avatar: 'RS' },
+                { name: 'Priya Patel', score: 92, quizzes: 42, avatar: 'PP' },
+                { name: 'Amit Kumar', score: 90, quizzes: 38, avatar: 'AK' },
+                { name: 'Sneha Reddy', score: 88, quizzes: 35, avatar: 'SR' },
+                { name: 'Vikram Singh', score: 85, quizzes: 32, avatar: 'VS' },
+                { name: currentUser.name, score: 82, quizzes: 28, avatar: currentUser.name.split(' ').map(n => n[0]).join(''), isCurrentUser: true },
+                { name: 'Anjali Gupta', score: 80, quizzes: 25, avatar: 'AG' },
+                { name: 'Rohit Verma', score: 78, quizzes: 22, avatar: 'RV' },
+                { name: 'Kavya Nair', score: 75, quizzes: 20, avatar: 'KN' },
+                { name: 'Arjun Mehta', score: 72, quizzes: 18, avatar: 'AM' }
+            ];
+
+            // Set user rank
+            const userRank = mockUsers.findIndex(u => u.isCurrentUser) + 1;
+            document.getElementById('userRank').textContent = '#' + userRank;
+            document.getElementById('totalUsers').textContent = mockUsers.length;
+
+            // Render leaderboard
+            renderLeaderboard('overallLeaderboard', mockUsers);
+            renderLeaderboard('weeklyLeaderboard', mockUsers.slice(0, 7));
+            renderLeaderboard('monthlyLeaderboard', mockUsers);
+            renderLeaderboard('topicLeaderboard', mockUsers.slice(0, 5));
+        }
+
+        function renderLeaderboard(containerId, users, isRealData = false) {
+            const container = document.getElementById(containerId);
+            const currentUser = JSON.parse(localStorage.getItem('user'));
+            
+            if (!users || users.length === 0) {
+                container.innerHTML = '<div class="empty-state"><i class="fas fa-trophy"></i><p>No data available yet. Take a quiz to appear on the leaderboard!</p></div>';
+                return;
+            }
+
+            container.innerHTML = users.map((user) => {
+                const rank = isRealData ? user.rank : (users.indexOf(user) + 1);
+                let rankClass = 'default';
+                if (rank === 1) rankClass = 'gold';
+                else if (rank === 2) rankClass = 'silver';
+                else if (rank === 3) rankClass = 'bronze';
+
+                const itemClass = rank <= 3 ? 'top-3' : '';
+                
+                // Check if this is the current user
+                const isCurrentUser = isRealData 
+                    ? (user.email === currentUser.email || user.name === currentUser.name)
+                    : user.isCurrentUser;
+                const currentUserClass = isCurrentUser ? 'current-user' : '';
+
+                // Get avatar (first letters of name)
+                const avatar = isRealData 
+                    ? user.name.split(' ').map(n => n[0]).join('').toUpperCase()
+                    : user.avatar;
+
+                // Get score and quiz count
+                const score = isRealData ? user.averageScore : user.score;
+                const quizzes = isRealData ? user.totalQuizzes : user.quizzes;
+
+                return `
+                    <div class="leaderboard-item ${itemClass} ${currentUserClass}">
+                        <div class="rank-badge ${rankClass}">
+                            ${rank <= 3 ? (rank === 1 ? '🥇' : rank === 2 ? '🥈' : '🥉') : '#' + rank}
+                        </div>
+                        <div class="user-info">
+                            <div class="user-avatar">${avatar}</div>
+                            <div class="user-details">
+                                <div class="user-name">${user.name} ${isCurrentUser ? '(You)' : ''}</div>
+                                <div class="user-stats">${quizzes} quizzes completed</div>
+                            </div>
+                        </div>
+                        <div class="user-score">${score}%</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Load data on page load
+        loadLeaderboard();
+
+        // Logout function
+        function logout() {
+            localStorage.removeItem('user');
+            localStorage.removeItem('token');
+            window.location.href = 'login.html';
+        }
+
+        // Mobile menu toggle
+        document.getElementById('mobileMenuBtn').addEventListener('click', function() {
+            document.getElementById('mobileMenu').classList.toggle('active');
+        });
+    </script>
+</body>
+</html>

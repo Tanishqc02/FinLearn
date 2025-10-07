@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - FinLearn</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <script src="js/api.js?v=3"></script>
+    <script src="js/dashboard.js" defer></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-content">
+                <a href="index.html" class="logo">
+                    <i class="fas fa-graduation-cap"></i>
+                    <span>FinLearn</span>
+                </a>
+                <ul class="nav-links">
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="topics.html">Topics</a></li>
+                    <li><a href="pricing.html">Pricing</a></li>
+                    <li><a href="contact.html">Contact</a></li>
+                    <li class="dashboard-link"><a href="dashboard.html" class="active">Dashboard</a></li>
+                </ul>
+                <div class="nav-actions">
+                    <span class="user-name" id="userName">Welcome, User</span>
+                    <a href="#" onclick="logout()" class="btn-primary">Logout</a>
+                </div>
+                <button class="mobile-menu-btn" id="mobileMenuBtn">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Mobile Menu -->
+    <div class="mobile-menu" id="mobileMenu">
+        <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="topics.html">Topics</a></li>
+            <li><a href="pricing.html">Pricing</a></li>
+            <li><a href="contact.html">Contact</a></li>
+            <li class="dashboard-link"><a href="dashboard.html">Dashboard</a></li>
+            <li class="auth-link"><a href="#" onclick="logout()">Logout</a></li>
+        </ul>
+    </div>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container">
+            <div class="hero-content">
+                <h1 class="hero-title">Welcome back, <span id="userFullName">User</span>!</h1>
+                <p class="hero-subtitle">Track your progress and continue your financial learning journey</p>
+                <div class="hero-actions">
+                    <a href="topics.html" class="btn-primary btn-large">Continue Learning</a>
+                    <a href="quiz.html" class="btn-secondary btn-large">Take Quiz</a>
+                </div>
+                <div class="hero-stats">
+                    <div class="stat">
+                        <div class="stat-number" id="overallScore">85</div>
+                        <div class="stat-label">Overall Score</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-number" id="completedQuizzes">12</div>
+                        <div class="stat-label">Quizzes Completed</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-number" id="userRank">Top 10%</div>
+                        <div class="stat-label">Your Rank</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Performance Overview Section -->
+    <section class="features">
+        <div class="container">
+            <h2 class="section-title">Your Performance Overview</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <h3>Overall Score</h3>
+                    <p><span id="overallScoreDisplay">85</span>% - You're performing above average!</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <h3>Completion Rate</h3>
+                    <p><span id="completionRateDisplay">78</span>% - Great consistency in learning!</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-bullseye"></i>
+                    </div>
+                    <h3>Accuracy Rate</h3>
+                    <p><span id="accuracyRateDisplay">92</span>% - Excellent understanding of concepts!</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <h3>Study Time</h3>
+                    <p><span id="studyTimeDisplay">24</span> hours - Keep up the great work!</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-trophy"></i>
+                    </div>
+                    <h3>Achievements</h3>
+                    <p><span id="achievementCountDisplay">12/20</span> achievements unlocked!</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-medal"></i>
+                    </div>
+                    <h3>Current Rank</h3>
+                    <p><span id="userRankDisplay">Top 10%</span> - You're among the best!</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Recent Activity Section -->
+    <section class="topics-section">
+        <div class="container">
+            <h2 class="section-title">Recent Activity</h2>
+            <div class="topics-grid">
+                <div class="topic-card">
+                    <div class="topic-icon">
+                        <i class="fas fa-book"></i>
+                    </div>
+                    <h3>Indian Banking System</h3>
+                    <p>Completed quiz with 85% accuracy</p>
+                    <div class="topic-meta">
+                        <span><i class="fas fa-calendar"></i> 2 days ago</span>
+                        <span><i class="fas fa-star"></i> Hard</span>
+                    </div>
+                </div>
+                <div class="topic-card">
+                    <div class="topic-icon">
+                        <i class="fas fa-chart-pie"></i>
+                    </div>
+                    <h3>Mutual Funds</h3>
+                    <p>Completed quiz with 92% accuracy</p>
+                    <div class="topic-meta">
+                        <span><i class="fas fa-calendar"></i> 1 week ago</span>
+                        <span><i class="fas fa-star"></i> Medium</span>
+                    </div>
+                </div>
+                <div class="topic-card">
+                    <div class="topic-icon">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <h3>Insurance Basics</h3>
+                    <p>Completed quiz with 78% accuracy</p>
+                    <div class="topic-meta">
+                        <span><i class="fas fa-calendar"></i> 2 weeks ago</span>
+                        <span><i class="fas fa-star"></i> Easy</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Recommendations Section -->
+    <section class="features">
+        <div class="container">
+            <h2 class="section-title">Recommended Next Steps</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-graduation-cap"></i>
+                    </div>
+                    <h3>Stock Market Fundamentals</h3>
+                    <p>Based on your progress, you're ready to tackle stock market basics. Start with easy level questions.</p>
+                    <a href="quiz.html?topic=stock-market&level=easy" class="btn-primary">Start Learning</a>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-calculator"></i>
+                    </div>
+                    <h3>Taxation in India</h3>
+                    <p>Improve your knowledge of Indian tax system with our comprehensive quiz collection.</p>
+                    <a href="quiz.html?topic=taxation&level=medium" class="btn-primary">Start Learning</a>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-building"></i>
+                    </div>
+                    <h3>Corporate Finance</h3>
+                    <p>Challenge yourself with advanced corporate finance concepts and scenarios.</p>
+                    <a href="quiz.html?topic=corporate-finance&level=hard" class="btn-primary">Start Learning</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="cta">
+        <div class="container">
+            <div class="cta-content">
+                <h2>Ready to Continue Your Learning Journey?</h2>
+                <p>Explore more topics and challenge yourself with advanced quizzes</p>
+                <a href="topics.html" class="btn-primary btn-large">Explore All Topics</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>FinLearn</h3>
+                    <p>Your trusted platform for mastering Indian finance and economy through interactive quizzes.</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Quick Links</h4>
+                    <ul>
+                        <li><a href="index.html">Home</a></li>
+                        <li><a href="topics.html">Topics</a></li>
+                        <li><a href="pricing.html">Pricing</a></li>
+                        <li><a href="contact.html">Contact</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Legal</h4>
+                    <ul>
+                        <li><a href="#">Privacy Policy</a></li>
+                        <li><a href="#">Terms of Service</a></li>
+                        <li><a href="#">Refund Policy</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Connect</h4>
+                    <div class="social-links">
+                        <a href="#"><i class="fab fa-facebook"></i></a>
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                        <a href="#"><i class="fab fa-linkedin"></i></a>
+                        <a href="#"><i class="fab fa-instagram"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2025 FinLearn. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="app.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="js/dashboard.js" type="module"></script>
+    <script>
+        // Check authentication status and update navigation
+        document.addEventListener('DOMContentLoaded', function() {
+            const user = JSON.parse(localStorage.getItem('user'));
+            const dashboardLinks = document.querySelectorAll('.dashboard-link');
+            const authLinks = document.querySelectorAll('.auth-link');
+            const navActions = document.querySelector('.nav-actions');
+            const userNameElement = document.getElementById('userName');
+            const userFullNameElement = document.getElementById('userFullName');
+            
+            if (user) {
+                // Show dashboard links
+                dashboardLinks.forEach(link => link.style.display = 'block');
+                // Hide auth links
+                authLinks.forEach(link => link.style.display = 'none');
+                // Update nav actions
+                navActions.innerHTML = `
+                    <span class="user-name">Welcome, ${user.name}</span>
+                    <a href="#" onclick="logout()" class="btn-primary">Logout</a>
+                `;
+                // Update user name in hero section
+                if (userFullNameElement) {
+                    userFullNameElement.textContent = user.name;
+                }
+                if (userNameElement) {
+                    userNameElement.textContent = user.name;
+                }
+            } else {
+                // Redirect to login if not authenticated
+                window.location.href = 'login.html';
+            }
+        });
+
+        function logout() {
+            localStorage.removeItem('user');
+            window.location.href = 'index.html';
+        }
+
+        // Mobile menu functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+            const mobileMenu = document.getElementById('mobileMenu');
+            
+            if (mobileMenuBtn && mobileMenu) {
+                mobileMenuBtn.addEventListener('click', function() {
+                    mobileMenu.classList.toggle('active');
+                });
+                
+                // Close mobile menu when clicking outside
+                document.addEventListener('click', function(event) {
+                    if (!mobileMenuBtn.contains(event.target) && !mobileMenu.contains(event.target)) {
+                        mobileMenu.classList.remove('active');
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>

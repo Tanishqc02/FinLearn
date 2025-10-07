@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinLearn Integration Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .test-section {
+            background: white;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .test-button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        .test-button:hover {
+            background: #1e40af;
+        }
+        .result {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 4px;
+            padding: 10px;
+            margin: 10px 0;
+            white-space: pre-wrap;
+            font-family: monospace;
+        }
+        .success {
+            border-color: #28a745;
+            background-color: #d4edda;
+        }
+        .error {
+            border-color: #dc3545;
+            background-color: #f8d7da;
+        }
+    </style>
+</head>
+<body>
+    <h1>🚀 FinLearn Backend Integration Test</h1>
+    
+    <div class="test-section">
+        <h2>1. Health Check</h2>
+        <button class="test-button" onclick="testHealth()">Test API Health</button>
+        <div id="health-result" class="result"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>2. Authentication Test</h2>
+        <button class="test-button" onclick="testDemoLogin()">Test Demo Login</button>
+        <div id="auth-result" class="result"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>3. Topics API Test</h2>
+        <button class="test-button" onclick="testTopics()">Get Topics</button>
+        <div id="topics-result" class="result"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>4. User Profile Test</h2>
+        <button class="test-button" onclick="testProfile()">Get User Profile</button>
+        <div id="profile-result" class="result"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>5. Quiz Start Test</h2>
+        <button class="test-button" onclick="testStartQuiz()">Start Quiz</button>
+        <div id="quiz-result" class="result"></div>
+    </div>
+
+    <script src="Frontend/js/api.js"></script>
+    <script>
+        let authToken = null;
+
+        async function testHealth() {
+            const resultDiv = document.getElementById('health-result');
+            try {
+                const response = await api.healthCheck();
+                resultDiv.className = 'result success';
+                resultDiv.textContent = JSON.stringify(response, null, 2);
+            } catch (error) {
+                resultDiv.className = 'result error';
+                resultDiv.textContent = 'Error: ' + error.message;
+            }
+        }
+
+        async function testDemoLogin() {
+            const resultDiv = document.getElementById('auth-result');
+            try {
+                const response = await api.demoLogin('demo@finlearn.com', 'demo123');
+                authToken = response.data.token;
+                resultDiv.className = 'result success';
+                resultDiv.textContent = 'Login successful!\nToken: ' + authToken.substring(0, 50) + '...';
+            } catch (error) {
+                resultDiv.className = 'result error';
+                resultDiv.textContent = 'Error: ' + error.message;
+            }
+        }
+
+        async function testTopics() {
+            const resultDiv = document.getElementById('topics-result');
+            try {
+                const response = await api.getTopics();
+                resultDiv.className = 'result success';
+                resultDiv.textContent = JSON.stringify(response, null, 2);
+            } catch (error) {
+                resultDiv.className = 'result error';
+                resultDiv.textContent = 'Error: ' + error.message;
+            }
+        }
+
+        async function testProfile() {
+            const resultDiv = document.getElementById('profile-result');
+            try {
+                if (!authToken) {
+                    resultDiv.className = 'result error';
+                    resultDiv.textContent = 'Please login first!';
+                    return;
+                }
+                const response = await api.getProfile();
+                resultDiv.className = 'result success';
+                resultDiv.textContent = JSON.stringify(response, null, 2);
+            } catch (error) {
+                resultDiv.className = 'result error';
+                resultDiv.textContent = 'Error: ' + error.message;
+            }
+        }
+
+        async function testStartQuiz() {
+            const resultDiv = document.getElementById('quiz-result');
+            try {
+                if (!authToken) {
+                    resultDiv.className = 'result error';
+                    resultDiv.textContent = 'Please login first!';
+                    return;
+                }
+                const response = await api.startQuiz('budget-taxation', 'easy');
+                resultDiv.className = 'result success';
+                resultDiv.textContent = JSON.stringify(response, null, 2);
+            } catch (error) {
+                resultDiv.className = 'result error';
+                resultDiv.textContent = 'Error: ' + error.message;
+            }
+        }
+
+        // Auto-test health on page load
+        window.onload = () => {
+            testHealth();
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - FinLearn</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="auth-styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="js/api.js?v=3" defer></script>
+</head>
+<body class="auth-page">
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="auth-header">
+                <a href="index.html" class="auth-logo">
+                    <i class="fas fa-graduation-cap"></i>
+                    <span>FinLearn</span>
+                </a>
+                <h1>Welcome Back!</h1>
+                <p>Continue your financial learning journey</p>
+            </div>
+
+            <div id="messageContainer"></div>
+
+            <form id="loginForm" class="auth-form">
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <div class="input-with-icon">
+                        <i class="fas fa-envelope"></i>
+                        <input type="email" id="email" name="email" placeholder="john@example.com" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <div class="input-with-icon">
+                        <i class="fas fa-lock"></i>
+                        <input type="password" id="password" name="password" placeholder="Enter your password" required>
+                        <button type="button" class="toggle-password" onclick="togglePassword('password')">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                    <a href="#" class="forgot-link">Forgot password?</a>
+                </div>
+
+                <div class="form-options">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="remember" name="remember">
+                        <span>Remember me</span>
+                    </label>
+                </div>
+
+                <button type="submit" class="btn-primary btn-large btn-full">Login</button>
+            </form>
+
+            <div class="auth-divider">
+                <span>or continue with</span>
+            </div>
+
+            <div class="social-auth">
+                <button class="social-btn google-btn">
+                    <i class="fab fa-google"></i>
+                    Google
+                </button>
+                <button class="social-btn facebook-btn">
+                    <i class="fab fa-facebook"></i>
+                    Facebook
+                </button>
+            </div>
+
+            <div class="auth-footer">
+                <p>New to FinLearn? <a href="signup.html">Create an account</a></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Function to toggle password visibility
+        function togglePassword(inputId) {
+            const input = document.getElementById(inputId);
+            const icon = input.nextElementSibling.querySelector('i');
+            
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.classList.remove('fa-eye');
+                icon.classList.add('fa-eye-slash');
+            } else {
+                input.type = 'password';
+                icon.classList.remove('fa-eye-slash');
+                icon.classList.add('fa-eye');
+            }
+        }
+
+        // Function to show messages
+        function showMessage(message, type = 'error') {
+            const container = document.getElementById('messageContainer');
+            const messageElement = document.createElement('div');
+            messageElement.className = `message ${type}-message`;
+            messageElement.innerHTML = `
+                <i class="fas ${type === 'error' ? 'fa-exclamation-circle' : 'fa-check-circle'}"></i>
+                ${message}
+            `;
+            container.innerHTML = '';
+            container.appendChild(messageElement);
+
+            // Auto-hide after 5 seconds
+            setTimeout(() => {
+                messageElement.remove();
+            }, 5000);
+        }
+
+        // Handle form submission
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const remember = document.getElementById('remember').checked;
+
+            try {
+                showMessage('Logging in...', 'success');
+
+                let response;
+                // Check if it's demo login
+                if (email === "demo@finlearn.com" && password === "demo123") {
+                    response = await api.demoLogin(email, password);
+                } else {
+                    response = await api.login(email, password);
+                }
+
+                if (response.success) {
+                    // Save user data
+                    localStorage.setItem('user', JSON.stringify(response.data.user));
+                    
+                    showMessage('Login successful! Redirecting...', 'success');
+                    
+                    // Get return URL from query parameters or default to topics
+                    const params = new URLSearchParams(window.location.search);
+                    const returnUrl = params.get('returnUrl') || 'topics.html';
+                    
+                    setTimeout(() => {
+                        window.location.href = returnUrl;
+                    }, 1500);
+                } else {
+                    showMessage(response.message || 'Login failed');
+                }
+
+            } catch (error) {
+                console.error('Login error:', error);
+                showMessage(error.message || 'Login failed. Please try again.');
+            }
+        });
+
+        // Handle social login buttons
+        document.querySelector('.google-btn').addEventListener('click', () => {
+            // Implement Google login
+            showMessage('Google login is not implemented yet');
+        });
+
+        document.querySelector('.facebook-btn').addEventListener('click', () => {
+            // Implement Facebook login
+            showMessage('Facebook login is not implemented yet');
+        });
+    </script>
+</body>
+</html>
